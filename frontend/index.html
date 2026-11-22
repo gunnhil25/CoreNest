@@ -534,12 +534,30 @@
 
         .app-footer {
             margin-top: 28px;
-            padding-top: 18px;
+            padding-top: 20px;
             border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
             text-align: center;
             color: var(--muted);
             font-size: 12.5px;
             letter-spacing: 0.01em;
+        }
+
+        .scroll-top-btn {
+            min-height: 40px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .scroll-top-btn svg {
+            width: 15px;
+            height: 15px;
+            color: var(--primary);
         }
 
         /* Cards */
@@ -606,10 +624,11 @@
             justify-content: space-between;
             gap: 16px;
             flex-wrap: wrap;
+            margin-bottom: 14px;
         }
 
         .transactions-header .section-intro {
-            margin-bottom: 14px;
+            margin-bottom: 0;
         }
 
         .transactions-controls {
@@ -641,6 +660,52 @@
             min-width: 155px;
             padding: 8px 30px 8px 12px;
             font-size: 13px;
+        }
+
+        .custom-date-range-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--input-bg);
+        }
+
+        .custom-date-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .custom-date-field label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .custom-date-field input[type="date"] {
+            width: auto;
+            min-width: 150px;
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color-scheme: light;
+        }
+
+        [data-theme="dark"] .custom-date-field input[type="date"] {
+            color-scheme: dark;
+        }
+
+        .btn-clear-dates {
+            min-height: 40px;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            margin-left: auto;
         }
 
         .expense-actions {
@@ -2005,6 +2070,31 @@
                 min-width: 0;
             }
 
+            .custom-date-range-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .custom-date-field {
+                width: 100%;
+            }
+
+            .custom-date-field label {
+                min-width: 36px;
+            }
+
+            .custom-date-field input[type="date"] {
+                flex: 1;
+                min-width: 0;
+                width: 100%;
+            }
+
+            .btn-clear-dates {
+                width: 100%;
+                margin-left: 0;
+            }
+
             .expense-main {
                 width: 100%;
                 min-width: 0;
@@ -2702,6 +2792,18 @@
                             </div>
                             <div class="transactions-controls">
                                 <div class="filter-control">
+                                    <label for="expense-date-range">Date range</label>
+                                    <select id="expense-date-range" onchange="setExpenseDateRange(this.value)" aria-label="Filter transactions by date range">
+                                        <option value="all">All Time</option>
+                                        <option value="7d">Past Week</option>
+                                        <option value="1m">Past Month</option>
+                                        <option value="3m">Past 3 Months</option>
+                                        <option value="6m">Past 6 Months</option>
+                                        <option value="1y">Past Year</option>
+                                        <option value="custom">Custom Range…</option>
+                                    </select>
+                                </div>
+                                <div class="filter-control">
                                     <label for="expense-filter">Category</label>
                                     <select id="expense-filter" onchange="setExpenseFilter(this.value)" aria-label="Filter transactions by category">
                                         <option value="all">All Categories</option>
@@ -2719,6 +2821,19 @@
                                     </select>
                                 </div>
                             </div>
+                        </div>
+                        <div class="custom-date-range-bar" id="custom-date-range-bar" style="display:none;">
+                            <div class="custom-date-field">
+                                <label for="expense-date-from">From</label>
+                                <input type="date" id="expense-date-from" onchange="setCustomDateRange()" aria-label="Filter start date">
+                            </div>
+                            <div class="custom-date-field">
+                                <label for="expense-date-to">To</label>
+                                <input type="date" id="expense-date-to" onchange="setCustomDateRange()" aria-label="Filter end date">
+                            </div>
+                            <button type="button" class="btn-secondary btn-clear-dates" id="clear-date-range-btn" onclick="resetExpenseDateRange()">
+                                Clear
+                            </button>
                         </div>
                         <div id="expenses-list"></div>
                     </div>
@@ -2809,7 +2924,11 @@
                 </div>
 
                 <footer class="app-footer">
-                    CoreNest &middot; Shared household finance tracker
+                    <button type="button" class="btn-secondary scroll-top-btn" id="scroll-to-top-btn" onclick="scrollToTop()" aria-label="Scroll back to top of page">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+                        Back to top
+                    </button>
+                    <span class="app-footer-text">CoreNest &middot; Shared household finance tracker</span>
                 </footer>
             </div>
         </main>
@@ -2979,6 +3098,9 @@
         let editingExpenseId = null;
         let expenseSort = 'date-desc';
         let expenseFilter = 'all';
+        let expenseDateRange = 'all';
+        let expenseDateFrom = '';
+        let expenseDateTo = '';
         let iconPickerCategory = null;
         let passwordModalMode = null;
         let passwordResetTargetUser = null;
@@ -3114,6 +3236,16 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function scrollToTop() {
+            try {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            } catch {
+                window.scrollTo(0, 0);
+            }
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+        }
+
         // --- API & Authentication ---
         async function apiFetch(url, options = {}) {
             const headers = { ...(options.headers || {}) };
@@ -3141,6 +3273,10 @@
                     members = [];
                     expenses = [];
                     categories = [];
+                    expenseFilter = 'all';
+                    expenseDateRange = 'all';
+                    expenseDateFrom = '';
+                    expenseDateTo = '';
                     updateTransactionCountBadges(0);
                     showAuthScreen('login', 'Your session expired. Please sign in again.');
                 }
@@ -3294,6 +3430,10 @@
             categories = [];
             usersList = [];
             editingExpenseId = null;
+            expenseFilter = 'all';
+            expenseDateRange = 'all';
+            expenseDateFrom = '';
+            expenseDateTo = '';
             updateTransactionCountBadges(0);
             showAuthScreen('login');
         }
@@ -3997,6 +4137,89 @@
             renderAll();
         }
 
+        function formatLocalYmd(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function subtractMonths(date, months) {
+            const targetYear = date.getFullYear();
+            const targetMonth = date.getMonth() - months;
+            const day = date.getDate();
+            const lastDayOfTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+            return new Date(targetYear, targetMonth, Math.min(day, lastDayOfTargetMonth));
+        }
+
+        function getActiveDateRangeBounds() {
+            if (expenseDateRange === 'all') {
+                return { start: '', end: '', invalid: false };
+            }
+            if (expenseDateRange === 'custom') {
+                const invalid = Boolean(expenseDateFrom && expenseDateTo && expenseDateFrom > expenseDateTo);
+                return { start: expenseDateFrom, end: expenseDateTo, invalid };
+            }
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            let startDate = today;
+            switch (expenseDateRange) {
+                case '7d':
+                    startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7);
+                    break;
+                case '1m':
+                    startDate = subtractMonths(today, 1);
+                    break;
+                case '3m':
+                    startDate = subtractMonths(today, 3);
+                    break;
+                case '6m':
+                    startDate = subtractMonths(today, 6);
+                    break;
+                case '1y':
+                    startDate = subtractMonths(today, 12);
+                    break;
+                default:
+                    return { start: '', end: '', invalid: false };
+            }
+            return { start: formatLocalYmd(startDate), end: formatLocalYmd(today), invalid: false };
+        }
+
+        function isDateRangeActive() {
+            if (expenseDateRange === 'all') return false;
+            if (expenseDateRange === 'custom') return Boolean(expenseDateFrom || expenseDateTo);
+            return true;
+        }
+
+        function isExpenseListFiltered() {
+            return expenseFilter !== 'all' || isDateRangeActive();
+        }
+
+        function setExpenseDateRange(value) {
+            expenseDateRange = value;
+            if (value !== 'custom') {
+                expenseDateFrom = '';
+                expenseDateTo = '';
+            }
+            renderAll();
+        }
+
+        function setCustomDateRange() {
+            const fromEl = document.getElementById('expense-date-from');
+            const toEl = document.getElementById('expense-date-to');
+            expenseDateRange = 'custom';
+            expenseDateFrom = fromEl ? fromEl.value : '';
+            expenseDateTo = toEl ? toEl.value : '';
+            renderAll();
+        }
+
+        function resetExpenseDateRange() {
+            expenseDateRange = 'all';
+            expenseDateFrom = '';
+            expenseDateTo = '';
+            renderAll();
+        }
+
         function sortExpenses(list) {
             const arr = [...list];
             switch (expenseSort) {
@@ -4233,7 +4456,7 @@
 
             const txEl = document.querySelector('#transactions-tx-count .tx-count-text');
             if (txEl) {
-                if (expenseFilter !== 'all') {
+                if (isExpenseListFiltered()) {
                     txEl.innerHTML = `<strong class="tx-count-num">${filteredCount.toLocaleString()}</strong> of <strong class="tx-count-num">${totalFormatted}</strong> total ${noun}`;
                 } else {
                     txEl.innerHTML = defaultHtml;
@@ -4347,19 +4570,56 @@
                 sortSelect.value = expenseSort;
             }
 
-            // Render Expenses (with Category Filter, Sort & Ownership Enforcement)
+            // Sync Date Range Controls
+            const dateRangeSelect = document.getElementById('expense-date-range');
+            if (dateRangeSelect) {
+                dateRangeSelect.value = expenseDateRange;
+            }
+            const customDateBar = document.getElementById('custom-date-range-bar');
+            if (customDateBar) {
+                customDateBar.style.display = expenseDateRange === 'custom' ? 'flex' : 'none';
+            }
+            const dateFromInput = document.getElementById('expense-date-from');
+            if (dateFromInput && dateFromInput.value !== expenseDateFrom) {
+                dateFromInput.value = expenseDateFrom;
+            }
+            const dateToInput = document.getElementById('expense-date-to');
+            if (dateToInput && dateToInput.value !== expenseDateTo) {
+                dateToInput.value = expenseDateTo;
+            }
+
+            // Render Expenses (with Category & Date Range Filter, Sort & Ownership Enforcement)
             const expensesDiv = document.getElementById('expenses-list');
             let filteredCount = 0;
             if (expenses.length === 0) {
                 expensesDiv.innerHTML = '<div class="empty-state">No transactions recorded.</div>';
             } else {
+                const dateBounds = getActiveDateRangeBounds();
                 let filteredExpenses = expenses;
                 if (expenseFilter !== 'all') {
                     filteredExpenses = filteredExpenses.filter(e => e.category === expenseFilter);
                 }
+                if (dateBounds.invalid) {
+                    filteredExpenses = [];
+                } else if (dateBounds.start || dateBounds.end) {
+                    filteredExpenses = filteredExpenses.filter(e => {
+                        const ymd = toDateInputValue(e.date);
+                        return Boolean(ymd)
+                            && (!dateBounds.start || ymd >= dateBounds.start)
+                            && (!dateBounds.end || ymd <= dateBounds.end);
+                    });
+                }
                 filteredCount = filteredExpenses.length;
                 if (filteredExpenses.length === 0) {
-                    expensesDiv.innerHTML = `<div class="empty-state">No transactions recorded for category "${escapeHtml(expenseFilter)}".</div>`;
+                    let emptyMessage = 'No transactions recorded in the selected date range.';
+                    if (dateBounds.invalid) {
+                        emptyMessage = 'Start date is after end date. Adjust the custom date range to see matching transactions.';
+                    } else if (expenseFilter !== 'all' && isDateRangeActive()) {
+                        emptyMessage = `No transactions recorded for category "${escapeHtml(expenseFilter)}" in the selected date range.`;
+                    } else if (expenseFilter !== 'all') {
+                        emptyMessage = `No transactions recorded for category "${escapeHtml(expenseFilter)}".`;
+                    }
+                    expensesDiv.innerHTML = `<div class="empty-state">${emptyMessage}</div>`;
                 } else {
                     const sortedExpenses = sortExpenses(filteredExpenses);
                     expensesDiv.innerHTML = '<ul>' + sortedExpenses.map(e => {
