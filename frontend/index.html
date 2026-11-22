@@ -495,8 +495,7 @@
             align-items: center;
             gap: 8px;
             white-space: nowrap;
-            cursor: pointer;
-            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+            cursor: default;
         }
 
         .tx-count-pill svg {
@@ -509,23 +508,6 @@
             color: var(--text-strong);
             font-weight: 800;
             font-variant-numeric: tabular-nums;
-        }
-
-        button.tx-count-pill:hover {
-            background: var(--primary-soft);
-            border-color: rgba(109, 93, 252, 0.28);
-            color: var(--text);
-            transform: translateY(-1px);
-            box-shadow: var(--shadow-soft);
-        }
-
-        button.tx-count-pill:active {
-            transform: translateY(0) scale(0.98);
-            box-shadow: none;
-        }
-
-        .tx-count-pill-static {
-            cursor: default;
         }
 
         .tab-kicker {
@@ -2655,10 +2637,6 @@
                             <span class="tab-kicker">Overview</span>
                             <h2 class="tab-title">Summary</h2>
                         </div>
-                        <button type="button" class="tx-count-pill" id="summary-tx-count" onclick="switchTab('transactions')" title="View all transactions">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
-                            <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
-                        </button>
                     </div>
 
                     <div class="card">
@@ -2689,7 +2667,7 @@
                             <span class="tab-kicker">Ledger</span>
                             <h2 class="tab-title">Transactions</h2>
                         </div>
-                        <div class="tx-count-pill tx-count-pill-static" id="transactions-tx-count" aria-live="polite">
+                        <div class="tx-count-pill" id="transactions-tx-count" aria-live="polite">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
                             <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
                         </div>
@@ -2753,10 +2731,6 @@
                             <span class="tab-kicker">Workspace</span>
                             <h2 class="tab-title">Settings</h2>
                         </div>
-                        <button type="button" class="tx-count-pill" id="settings-tx-count" onclick="switchTab('transactions')" title="View all transactions">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
-                            <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
-                        </button>
                     </div>
 
                     <div class="card">
@@ -4256,12 +4230,6 @@
             const totalFormatted = total.toLocaleString();
             const noun = total === 1 ? 'transaction' : 'transactions';
             const defaultHtml = `<strong class="tx-count-num">${totalFormatted}</strong> total ${noun}`;
-
-            const summaryEl = document.querySelector('#summary-tx-count .tx-count-text');
-            if (summaryEl) summaryEl.innerHTML = defaultHtml;
-
-            const settingsEl = document.querySelector('#settings-tx-count .tx-count-text');
-            if (settingsEl) settingsEl.innerHTML = defaultHtml;
 
             const txEl = document.querySelector('#transactions-tx-count .tx-count-text');
             if (txEl) {
