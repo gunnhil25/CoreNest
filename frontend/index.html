@@ -160,18 +160,48 @@
         }
 
         .sidebar-brand {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 4px 6px 18px;
+            padding: 0 0 14px;
             border-bottom: 1px solid var(--border);
         }
 
         .sidebar-brand-head {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand-home-link {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
             gap: 10px;
+            padding: 6px 8px;
+            border-radius: 14px;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.18s ease, transform 0.15s ease;
+        }
+
+        .brand-home-link:hover {
+            background: var(--primary-soft);
+        }
+
+        .brand-home-link:hover .brand-logo {
+            transform: scale(1.04);
+            box-shadow: 0 12px 26px rgba(109, 93, 252, 0.30);
+        }
+
+        .brand-home-link:active {
+            transform: scale(0.985);
+        }
+
+        .brand-home-link:focus-visible,
+        .mobile-brand:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
         }
 
         .brand-title-row {
@@ -192,6 +222,7 @@
             color: #ffffff;
             box-shadow: 0 10px 24px rgba(109, 93, 252, 0.24);
             flex: 0 0 auto;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
 
         .brand-logo svg {
@@ -353,6 +384,45 @@
             gap: 10px;
         }
 
+        .sidebar-clock {
+            padding: 10px 12px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sidebar-clock-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .sidebar-clock-row svg {
+            width: 14px;
+            height: 14px;
+            color: var(--primary);
+            flex: 0 0 auto;
+        }
+
+        .sidebar-clock-date {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .sidebar-clock-time {
+            color: var(--text-strong);
+            font-size: 13px;
+            font-weight: 750;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
+        }
+
         #theme-toggle {
             width: 100%;
             min-height: 44px;
@@ -397,8 +467,65 @@
         .tab-header {
             margin-bottom: 18px;
             display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tab-header-main {
+            display: flex;
             flex-direction: column;
             gap: 3px;
+        }
+
+        .tx-count-pill {
+            min-height: 36px;
+            padding: 7px 14px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--card-bg);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(14px);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+        }
+
+        .tx-count-pill svg {
+            width: 15px;
+            height: 15px;
+            color: var(--primary);
+        }
+
+        .tx-count-num {
+            color: var(--text-strong);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        button.tx-count-pill:hover {
+            background: var(--primary-soft);
+            border-color: rgba(109, 93, 252, 0.28);
+            color: var(--text);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        button.tx-count-pill:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: none;
+        }
+
+        .tx-count-pill-static {
+            cursor: default;
         }
 
         .tab-kicker {
@@ -687,7 +814,7 @@
         .btn-secondary {
             background: var(--card-bg);
             color: var(--text);
-            border-color: var(--border);
+            border: 1px solid var(--border);
             box-shadow: none;
         }
 
@@ -1071,7 +1198,7 @@
             gap: 8px;
         }
 
-        .data-action input[type="file"] {
+        #import-json-input {
             display: none;
         }
 
@@ -1681,10 +1808,23 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 8px;
+                padding: 4px 8px 4px 4px;
+                border-radius: 10px;
                 font-weight: 800;
                 font-size: 17px;
                 letter-spacing: -0.025em;
                 color: var(--text-strong);
+                text-decoration: none;
+                cursor: pointer;
+                transition: background-color 0.18s ease, transform 0.15s ease;
+            }
+
+            .mobile-brand:hover {
+                background: var(--primary-soft);
+            }
+
+            .mobile-brand:active {
+                transform: scale(0.97);
             }
 
             .mobile-brand .brand-logo {
@@ -1726,6 +1866,8 @@
 
             .sidebar-close {
                 display: inline-flex;
+                margin-top: 6px;
+                flex: 0 0 auto;
             }
 
             .sidebar-backdrop {
@@ -2405,24 +2547,26 @@
             <div class="sidebar-top">
                 <div class="sidebar-brand">
                     <div class="sidebar-brand-head">
-                        <div class="brand-title-row">
-                            <span class="brand-logo" aria-hidden="true">
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M3 10.5 12 3l9 7.5"/>
-                                    <path d="M5.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 18.5 19V9.5"/>
-                                    <circle cx="12" cy="14" r="2.2" fill="currentColor" stroke="none"/>
-                                </svg>
-                            </span>
-                            <div class="brand-heading">
-                                <h1>Core<span class="brand-accent">Nest</span></h1>
-                                <span class="brand-kicker">Household finance</span>
+                        <a href="#summary" class="brand-home-link" id="sidebar-brand-home" onclick="goHome(event)" aria-label="CoreNest — Go to Summary">
+                            <div class="brand-title-row">
+                                <span class="brand-logo" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M3 10.5 12 3l9 7.5"/>
+                                        <path d="M5.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 18.5 19V9.5"/>
+                                        <circle cx="12" cy="14" r="2.2" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </span>
+                                <div class="brand-heading">
+                                    <h1>Core<span class="brand-accent">Nest</span></h1>
+                                    <span class="brand-kicker">Household finance</span>
+                                </div>
                             </div>
-                        </div>
+                            <p class="brand-subtitle">Track shared spending, see who is ahead, and settle up without the spreadsheet headache.</p>
+                        </a>
                         <button type="button" class="btn-secondary sidebar-close" id="sidebar-close-btn" onclick="closeSidebar()" aria-label="Close navigation menu">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                         </button>
                     </div>
-                    <p class="brand-subtitle">Track shared spending, see who is ahead, and settle up without the spreadsheet headache.</p>
                 </div>
 
                 <nav class="sidebar-nav" aria-label="Main workspace">
@@ -2445,6 +2589,17 @@
             </div>
 
             <div class="sidebar-footer">
+                <div class="sidebar-clock" id="sidebar-clock" aria-label="Current local date and time">
+                    <div class="sidebar-clock-row sidebar-clock-date">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        <span id="sidebar-date">Loading date...</span>
+                    </div>
+                    <div class="sidebar-clock-row sidebar-clock-time">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        <span id="sidebar-time">--:--:--</span>
+                    </div>
+                </div>
+
                 <div class="sidebar-user-card">
                     <div class="sidebar-user-top">
                         <span class="item-icon person-icon" id="sidebar-user-avatar">U</span>
@@ -2478,7 +2633,7 @@
                     <button type="button" class="btn-secondary" id="sidebar-open-btn" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
-                    <div class="mobile-brand">
+                    <a href="#summary" class="mobile-brand" id="mobile-brand-home" onclick="goHome(event)" aria-label="CoreNest — Go to Summary">
                         <span class="brand-logo" aria-hidden="true">
                             <svg viewBox="0 0 24 24">
                                 <path d="M3 10.5 12 3l9 7.5"/>
@@ -2487,7 +2642,7 @@
                             </svg>
                         </span>
                         <span>Core<span class="brand-accent">Nest</span></span>
-                    </div>
+                    </a>
                 </div>
                 <span class="mobile-section-pill" id="mobile-section-label">Summary</span>
             </header>
@@ -2496,8 +2651,14 @@
                 <!-- SUMMARY TAB -->
                 <div id="summary" class="tab-content active">
                     <div class="tab-header">
-                        <span class="tab-kicker">Overview</span>
-                        <h2 class="tab-title">Summary</h2>
+                        <div class="tab-header-main">
+                            <span class="tab-kicker">Overview</span>
+                            <h2 class="tab-title">Summary</h2>
+                        </div>
+                        <button type="button" class="tx-count-pill" id="summary-tx-count" onclick="switchTab('transactions')" title="View all transactions">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
+                            <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
+                        </button>
                     </div>
 
                     <div class="card">
@@ -2524,8 +2685,14 @@
                 <!-- TRANSACTIONS TAB -->
                 <div id="transactions" class="tab-content">
                     <div class="tab-header">
-                        <span class="tab-kicker">Ledger</span>
-                        <h2 class="tab-title">Transactions</h2>
+                        <div class="tab-header-main">
+                            <span class="tab-kicker">Ledger</span>
+                            <h2 class="tab-title">Transactions</h2>
+                        </div>
+                        <div class="tx-count-pill tx-count-pill-static" id="transactions-tx-count" aria-live="polite">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
+                            <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
+                        </div>
                     </div>
 
                     <div class="card" id="add-transaction-card">
@@ -2582,8 +2749,14 @@
                 <!-- SETTINGS TAB (ADMIN ONLY) -->
                 <div id="settings" class="tab-content admin-only">
                     <div class="tab-header">
-                        <span class="tab-kicker">Workspace</span>
-                        <h2 class="tab-title">Settings</h2>
+                        <div class="tab-header-main">
+                            <span class="tab-kicker">Workspace</span>
+                            <h2 class="tab-title">Settings</h2>
+                        </div>
+                        <button type="button" class="tx-count-pill" id="settings-tx-count" onclick="switchTab('transactions')" title="View all transactions">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
+                            <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
+                        </button>
                     </div>
 
                     <div class="card">
@@ -2644,20 +2817,20 @@
                         <h2>Data Management</h2>
                         <p class="section-intro">Back up your household data or move it between installations.</p>
                         <div class="data-actions">
-                            <button class="btn-secondary data-action" onclick="exportData()">
+                            <button type="button" class="btn-secondary data-action" onclick="exportData()">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
                                 Export JSON
                             </button>
-                            <button class="btn-secondary data-action" onclick="exportCSV()">
+                            <button type="button" class="btn-secondary data-action" onclick="exportCSV()">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5a2 2 0 0 1 2-2h7l5 5v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 3v6h6M8 14h8M8 17h8"/></svg>
                                 Export CSV
                             </button>
-                            <label class="btn-secondary data-action">
+                            <button type="button" class="btn-secondary data-action" id="import-json-btn" onclick="triggerImportData()">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 0L8 13m4-4 4 4M5 5h14"/></svg>
                                 Import JSON
-                                <input type="file" accept=".json" onchange="importData(event)">
-                            </label>
+                            </button>
                         </div>
+                        <input type="file" id="import-json-input" accept=".json" onchange="importData(event)" hidden>
                     </div>
                 </div>
 
@@ -2881,6 +3054,39 @@
             updateThemeToggleUI(newTheme);
         }
 
+        // --- Sidebar Date & Time ---
+        let sidebarClockTimer = null;
+
+        function updateSidebarClock() {
+            const dateEl = document.getElementById('sidebar-date');
+            const timeEl = document.getElementById('sidebar-time');
+            if (!dateEl && !timeEl) return;
+            const now = new Date();
+            if (dateEl) {
+                dateEl.textContent = new Intl.DateTimeFormat(undefined, {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                }).format(now);
+            }
+            if (timeEl) {
+                timeEl.textContent = new Intl.DateTimeFormat(undefined, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).format(now);
+            }
+        }
+
+        function initSidebarClock() {
+            updateSidebarClock();
+            if (sidebarClockTimer !== null) {
+                clearInterval(sidebarClockTimer);
+            }
+            sidebarClockTimer = setInterval(updateSidebarClock, 1000);
+        }
+
         // --- Sidebar Drawer & Tab Management ---
         const TAB_LABELS = {
             summary: 'Summary',
@@ -2928,6 +3134,12 @@
             closeSidebar();
         }
 
+        function goHome(event) {
+            if (event) event.preventDefault();
+            switchTab('summary');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         // --- API & Authentication ---
         async function apiFetch(url, options = {}) {
             const headers = { ...(options.headers || {}) };
@@ -2955,6 +3167,7 @@
                     members = [];
                     expenses = [];
                     categories = [];
+                    updateTransactionCountBadges(0);
                     showAuthScreen('login', 'Your session expired. Please sign in again.');
                 }
                 const message = (data && data.detail) || `Request failed (${res.status})`;
@@ -3107,6 +3320,7 @@
             categories = [];
             usersList = [];
             editingExpenseId = null;
+            updateTransactionCountBadges(0);
             showAuthScreen('login');
         }
 
@@ -3235,6 +3449,12 @@
             link.download = filename;
             link.click();
             URL.revokeObjectURL(url);
+        }
+
+        function triggerImportData() {
+            if (!isAdmin()) return;
+            const input = document.getElementById('import-json-input');
+            if (input) input.click();
         }
 
         function importData(event) {
@@ -4031,6 +4251,28 @@
                 </div>`;
         }
 
+        function updateTransactionCountBadges(filteredCount = expenses.length) {
+            const total = expenses.length;
+            const totalFormatted = total.toLocaleString();
+            const noun = total === 1 ? 'transaction' : 'transactions';
+            const defaultHtml = `<strong class="tx-count-num">${totalFormatted}</strong> total ${noun}`;
+
+            const summaryEl = document.querySelector('#summary-tx-count .tx-count-text');
+            if (summaryEl) summaryEl.innerHTML = defaultHtml;
+
+            const settingsEl = document.querySelector('#settings-tx-count .tx-count-text');
+            if (settingsEl) settingsEl.innerHTML = defaultHtml;
+
+            const txEl = document.querySelector('#transactions-tx-count .tx-count-text');
+            if (txEl) {
+                if (expenseFilter !== 'all') {
+                    txEl.innerHTML = `<strong class="tx-count-num">${filteredCount.toLocaleString()}</strong> of <strong class="tx-count-num">${totalFormatted}</strong> total ${noun}`;
+                } else {
+                    txEl.innerHTML = defaultHtml;
+                }
+            }
+        }
+
         // --- UI Rendering ---
         function renderAll() {
             // Render Members (Draggable, Admin UI)
@@ -4139,6 +4381,7 @@
 
             // Render Expenses (with Category Filter, Sort & Ownership Enforcement)
             const expensesDiv = document.getElementById('expenses-list');
+            let filteredCount = 0;
             if (expenses.length === 0) {
                 expensesDiv.innerHTML = '<div class="empty-state">No transactions recorded.</div>';
             } else {
@@ -4146,6 +4389,7 @@
                 if (expenseFilter !== 'all') {
                     filteredExpenses = filteredExpenses.filter(e => e.category === expenseFilter);
                 }
+                filteredCount = filteredExpenses.length;
                 if (filteredExpenses.length === 0) {
                     expensesDiv.innerHTML = `<div class="empty-state">No transactions recorded for category "${escapeHtml(expenseFilter)}".</div>`;
                 } else {
@@ -4188,6 +4432,8 @@
                     }).join('') + '</ul>';
                 }
             }
+
+            updateTransactionCountBadges(filteredCount);
 
             // Render Summary
             renderAnalytics();
@@ -4250,6 +4496,7 @@
         }
 
         initTheme();
+        initSidebarClock();
         setDefaultTransactionDate();
         window.onload = bootstrapApp;
     
