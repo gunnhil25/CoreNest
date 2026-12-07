@@ -2,11 +2,18 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" id="meta-theme-color" content="#f4f6fb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CoreNest">
     <meta name="description" content="CoreNest — A modern household finance tracker for shared spending, income, balances, and analytics.">
     <title>CoreNest — Household Finance Tracker</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236d5dfc'/%3E%3Cstop offset='1' stop-color='%2327c6a5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M24 49 50 26l26 23' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M33 44v27a4 4 0 0 0 4 4h26a4 4 0 0 0 4-4V44' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='57' r='7' fill='white'/%3E%3C/svg%3E" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <style>
 
         :root {
@@ -2517,6 +2524,220 @@
             .auth-card {
                 padding: 24px 20px;
             }
+
+            .cloud-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* PWA Safe-Area, Offline Sync & Cloud Backup UI */
+        .mobile-topbar {
+            padding-top: max(12px, env(safe-area-inset-top, 0px));
+        }
+
+        .main-inner {
+            padding-bottom: max(44px, calc(28px + env(safe-area-inset-bottom, 0px)));
+        }
+
+        .sidebar {
+            padding-top: max(24px, env(safe-area-inset-top, 0px));
+            padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+        }
+
+        .pwa-sync-card {
+            padding: 10px 12px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .pwa-sync-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sync-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            flex: 0 0 auto;
+        }
+
+        .sync-status-dot.offline {
+            background: #f59e0b;
+        }
+
+        .sync-status-dot.syncing {
+            background: var(--primary);
+            animation: softPulse 1s infinite;
+        }
+
+        .sync-status-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-strong);
+            min-width: 0;
+        }
+
+        .sync-mini-btn {
+            min-height: 28px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .pwa-install-btn {
+            width: 100%;
+            min-height: 36px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 750;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+        }
+
+        .mobile-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mobile-sync-pill {
+            min-height: 32px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .mobile-sync-pill.offline {
+            border-color: rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.14);
+            color: #d97706;
+        }
+
+        [data-theme="dark"] .mobile-sync-pill.offline {
+            color: #fbbf24;
+        }
+
+        .pending-sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 6px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.16);
+            color: #d97706;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            vertical-align: middle;
+        }
+
+        [data-theme="dark"] .pending-sync-badge {
+            color: #fbbf24;
+        }
+
+        .pwa-toast {
+            position: fixed;
+            bottom: max(18px, calc(12px + env(safe-area-inset-bottom, 0px)));
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 80;
+            max-width: min(92vw, 440px);
+            padding: 11px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-strong);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(18px);
+            font-size: 13px;
+            font-weight: 650;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .pwa-toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .cloud-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cloud-section h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 750;
+            color: var(--text-strong);
+        }
+
+        .cloud-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .cloud-push-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .snapshot-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            font-size: 12.5px;
+            flex-wrap: wrap;
+        }
+
+        .ios-steps-list {
+            margin: 0;
+            padding-left: 18px;
+            display: grid;
+            gap: 8px;
+            font-size: 13.5px;
+            color: var(--text);
         }
 
     </style>
@@ -2661,6 +2882,23 @@
             </div>
 
             <div class="sidebar-footer">
+                <div class="pwa-sync-card" id="sidebar-sync-card" aria-label="Server sync and offline status">
+                    <div class="pwa-sync-row">
+                        <span class="sync-status-label">
+                            <span class="sync-status-dot" id="sidebar-sync-dot" aria-hidden="true"></span>
+                            <span id="sidebar-sync-text">Synced</span>
+                        </span>
+                        <button type="button" class="btn-secondary sync-mini-btn" id="manual-sync-btn" onclick="syncOfflineOutbox(true)" aria-label="Sync now with server">
+                            Sync
+                        </button>
+                    </div>
+                    <div class="form-hint" id="sidebar-sync-sub" style="margin:0;">Auto-syncs on Home Wi-Fi</div>
+                    <button type="button" class="pwa-install-btn" id="install-pwa-btn" onclick="handleInstallPwaClick()" style="display:none;">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+                        <span>Install App</span>
+                    </button>
+                </div>
+
                 <div class="sidebar-clock" id="sidebar-clock" aria-label="Current local date and time">
                     <div class="sidebar-clock-row sidebar-clock-date">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -2716,7 +2954,13 @@
                         <span>Core<span class="brand-accent">Nest</span></span>
                     </a>
                 </div>
-                <span class="mobile-section-pill" id="mobile-section-label">Summary</span>
+                <div class="mobile-topbar-right">
+                    <button type="button" class="mobile-sync-pill" id="mobile-sync-pill" onclick="syncOfflineOutbox(true)" aria-label="Sync status and manual sync">
+                        <span class="sync-status-dot" id="mobile-sync-dot" aria-hidden="true"></span>
+                        <span id="mobile-sync-text">Synced</span>
+                    </button>
+                    <span class="mobile-section-pill" id="mobile-section-label">Summary</span>
+                </div>
             </header>
 
             <div class="main-inner">
@@ -2757,9 +3001,15 @@
                             <span class="tab-kicker">Ledger</span>
                             <h2 class="tab-title">Transactions</h2>
                         </div>
-                        <div class="tx-count-pill" id="transactions-tx-count" aria-live="polite">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
-                            <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" id="transactions-export-csv-btn" onclick="exportCSV()" style="min-height:36px; padding:7px 13px; border-radius:999px; font-size:12.5px;">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5a2 2 0 0 1 2-2h7l5 5v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 3v6h6M8 14h8M8 17h8"/></svg>
+                                Export CSV
+                            </button>
+                            <div class="tx-count-pill" id="transactions-tx-count" aria-live="polite">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
+                                <span class="tx-count-text"><strong class="tx-count-num">0</strong> total transactions</span>
+                            </div>
                         </div>
                     </div>
 
@@ -2903,14 +3153,18 @@
                     </div>
 
                     <div class="card">
-                        <h2>Data Management</h2>
-                        <p class="section-intro">Back up your household data or move it between installations.</p>
-                        <div class="data-actions">
-                            <button type="button" class="btn-secondary data-action" onclick="exportData()">
+                        <h2>Data Management &amp; Cloud Backups</h2>
+                        <p class="section-intro">Back up to iCloud Drive, Google Drive, Dropbox, CSV/JSON files, or Proxmox server snapshots.</p>
+                        <div class="data-actions" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+                            <button type="button" class="btn-secondary data-action" id="share-cloud-btn" onclick="shareBackupToCloudApp()">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+                                Save to iCloud / Drive
+                            </button>
+                            <button type="button" class="btn-secondary data-action" id="export-json-btn" onclick="exportData()">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
                                 Export JSON
                             </button>
-                            <button type="button" class="btn-secondary data-action" onclick="exportCSV()">
+                            <button type="button" class="btn-secondary data-action" id="export-csv-btn" onclick="exportCSV()">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5a2 2 0 0 1 2-2h7l5 5v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 3v6h6M8 14h8M8 17h8"/></svg>
                                 Export CSV
                             </button>
@@ -2920,6 +3174,56 @@
                             </button>
                         </div>
                         <input type="file" id="import-json-input" accept=".json" onchange="importData(event)" hidden>
+
+                        <div class="cloud-section">
+                            <h3>Direct Cloud Connectors (Dropbox, Google Drive &amp; WebDAV)</h3>
+                            <p class="form-hint" style="margin:0;">Save optional API tokens on the server to push JSON backups directly from Proxmox, or use &ldquo;Save to iCloud / Drive&rdquo; above from your phone.</p>
+                            <div class="cloud-grid">
+                                <div class="form-field">
+                                    <label for="cloud-dropbox-token">Dropbox Access Token</label>
+                                    <input type="password" id="cloud-dropbox-token" placeholder="Paste Dropbox token (optional)">
+                                </div>
+                                <div class="form-field">
+                                    <label for="cloud-dropbox-folder">Dropbox Folder</label>
+                                    <input type="text" id="cloud-dropbox-folder" value="/CoreNest" placeholder="/CoreNest">
+                                </div>
+                                <div class="form-field">
+                                    <label for="cloud-gdrive-token">Google Drive OAuth Token</label>
+                                    <input type="password" id="cloud-gdrive-token" placeholder="Paste Google Drive token (optional)">
+                                </div>
+                                <div class="form-field">
+                                    <label for="cloud-gdrive-folder">Google Drive Folder ID (optional)</label>
+                                    <input type="text" id="cloud-gdrive-folder" placeholder="Root if empty">
+                                </div>
+                                <div class="form-field">
+                                    <label for="cloud-webdav-url">WebDAV / Nextcloud URL</label>
+                                    <input type="url" id="cloud-webdav-url" placeholder="https://cloud.example/remote.php/dav/files/user/CoreNest">
+                                </div>
+                                <div class="form-field">
+                                    <label for="cloud-webdav-user">WebDAV Username</label>
+                                    <input type="text" id="cloud-webdav-user" placeholder="Optional">
+                                </div>
+                                <div class="form-field" style="grid-column: 1 / -1;">
+                                    <label for="cloud-webdav-pass">WebDAV Password</label>
+                                    <input type="password" id="cloud-webdav-pass" placeholder="Optional">
+                                </div>
+                            </div>
+                            <div class="cloud-push-row">
+                                <button type="button" id="save-cloud-settings-btn" onclick="saveCloudSettings()">Save Cloud Settings</button>
+                                <button type="button" class="btn-secondary" id="push-dropbox-btn" onclick="pushCloudBackup('dropbox')">Push to Dropbox</button>
+                                <button type="button" class="btn-secondary" id="push-gdrive-btn" onclick="pushCloudBackup('gdrive')">Push to Google Drive</button>
+                                <button type="button" class="btn-secondary" id="push-webdav-btn" onclick="pushCloudBackup('webdav')">Push to WebDAV</button>
+                            </div>
+                            <div class="form-hint" id="cloud-last-sync-note">No direct cloud push yet.</div>
+                        </div>
+
+                        <div class="cloud-section">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                                <h3>Server Snapshots (/app/data/backups)</h3>
+                                <button type="button" id="create-snapshot-btn" onclick="createServerSnapshot()">Create Snapshot</button>
+                            </div>
+                            <div id="server-snapshots-list" style="display:grid; gap:8px;"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -2988,7 +3292,7 @@
                         <label for="pw-confirm">Confirm New Password</label>
                         <input type="password" id="pw-confirm" placeholder="Re-enter new password" autocomplete="new-password" required>
                     </div>
-                    <div id="password-modal-error" class="auth-error" style="display:none;"></div>
+                <div id="password-modal-error" class="auth-error" style="display:none;"></div>
                     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
                         <button type="button" class="btn-secondary" onclick="closePasswordModal()">Cancel</button>
                         <button type="submit" id="password-modal-submit">Save Password</button>
@@ -2997,6 +3301,35 @@
             </div>
         </div>
     </div>
+
+    <!-- iOS INSTALL MODAL (IPHONE 14 SAFARI) -->
+    <div id="ios-install-overlay" class="modal-overlay" onclick="if(event.target.id==='ios-install-overlay') closeIosInstallModal()" style="display:none;">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+            <div class="modal-header">
+                <div>
+                    <strong id="ios-install-title">Install CoreNest on iPhone</strong>
+                    <p class="section-intro modal-preview-sub">Add to Home Screen for offline access &amp; iCloud backup sharing</p>
+                </div>
+                <button type="button" class="btn-secondary btn-icon-label" onclick="closeIosInstallModal()" aria-label="Close">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ol class="ios-steps-list">
+                    <li>Open CoreNest in <strong>Safari</strong> over HTTPS (or your Tailscale / Cloudflare URL).</li>
+                    <li>Tap the <strong>Share</strong> button (square with upward arrow) at the bottom of Safari.</li>
+                    <li>Scroll down and tap <strong>&ldquo;Add to Home Screen&rdquo;</strong>, then tap <strong>Add</strong>.</li>
+                </ol>
+                <p class="form-hint" style="margin:0;">Once installed, any expenses you add while away from Home Wi-Fi are saved locally on your iPhone and automatically synced when reconnected.</p>
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="button" onclick="closeIosInstallModal()">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST STATUS BANNER -->
+    <div id="pwa-toast" class="pwa-toast" role="status" aria-live="polite"></div>
 
     <script>
 
@@ -3104,6 +3437,14 @@
         let iconPickerCategory = null;
         let passwordModalMode = null;
         let passwordResetTargetUser = null;
+        let serverReachable = navigator.onLine;
+        let pwaOutbox = [];
+        let pwaSyncInFlight = false;
+        let pwaLastSyncedAt = null;
+        let deferredInstallPrompt = null;
+        let syncListenersBound = false;
+        let syncPollTimer = null;
+        let toastTimer = null;
 
         function isAdmin() {
             return Boolean(currentUser && currentUser.role === 'admin');
@@ -3135,6 +3476,10 @@
             const authToggleSvg = document.querySelector('#auth-theme-toggle svg');
             if (authToggleSvg) {
                 authToggleSvg.innerHTML = isDark ? sunSvg : moonSvg;
+            }
+            const themeMeta = document.getElementById('meta-theme-color');
+            if (themeMeta) {
+                themeMeta.setAttribute('content', isDark ? '#0c1020' : '#f4f6fb');
             }
         }
         function initTheme() {
@@ -3332,32 +3677,59 @@
             }
         }
 
-        async function enterAuthenticatedApp(user) {
+        async function enterAuthenticatedApp(user, offlineBoot = false) {
             currentUser = user;
             document.body.dataset.authState = 'authenticated';
             document.body.dataset.userRole = user.role || 'user';
             updateSidebarUserUI();
             switchTab('summary');
-            await loadAppData();
-            if (isAdmin()) {
-                await loadUsers();
+            setupOfflineSyncListeners();
+            updateInstallButtonUI();
+            if (!offlineBoot) {
+                await loadAppData();
+                if (isAdmin()) {
+                    await loadUsers();
+                    await loadBackupSettings();
+                    await loadServerSnapshots();
+                } else {
+                    usersList = [];
+                }
+                if (pwaOutbox.length > 0) {
+                    await syncOfflineOutbox(false);
+                }
             } else {
-                usersList = [];
+                renderAll();
+                updateSyncStatusUI();
             }
         }
 
         async function bootstrapApp() {
+            registerServiceWorker();
+            pwaOutbox = await idbGetAllOutbox();
+            updateSyncStatusUI();
             try {
                 const status = await apiFetch('/api/auth/status');
+                serverReachable = true;
                 if (!status.initialized) {
                     showAuthScreen('setup');
                 } else if (!status.authenticated || !status.user) {
                     showAuthScreen('login');
                 } else {
-                    await enterAuthenticatedApp(status.user);
+                    await enterAuthenticatedApp(status.user, false);
                 }
             } catch (err) {
-                showAuthScreen('login', err.message || 'Unable to connect to the CoreNest server.');
+                const cached = await idbLoadState();
+                if (cached && cached.user) {
+                    serverReachable = false;
+                    members = Array.isArray(cached.members) ? cached.members : [];
+                    expenses = Array.isArray(cached.expenses) ? cached.expenses : [];
+                    categories = normalizeCategories(cached.categories || []);
+                    pwaLastSyncedAt = cached.syncedAt || null;
+                    await enterAuthenticatedApp(cached.user, true);
+                    showToast('Offline mode — viewing cached household data');
+                } else {
+                    showAuthScreen('login', err.message || 'Unable to connect to the CoreNest server.');
+                }
             }
         }
 
@@ -3434,16 +3806,22 @@
             expenseDateRange = 'all';
             expenseDateFrom = '';
             expenseDateTo = '';
+            pwaOutbox = [];
+            await idbClearAll();
             updateTransactionCountBadges(0);
             showAuthScreen('login');
         }
 
         async function loadAppData() {
             const data = await apiFetch('/api/data');
+            serverReachable = true;
             members = data.members || [];
             expenses = data.expenses || [];
             categories = normalizeCategories(data.categories || []);
+            pwaLastSyncedAt = new Date().toISOString();
+            await persistOfflineSnapshot();
             renderAll();
+            updateSyncStatusUI();
         }
 
         // --- Drag & Drop and Mobile Touch Reordering (Admin Only) ---
@@ -3531,18 +3909,25 @@
             }
         }
 
-        // --- Data Management (Admin Only Export/Import) ---
+        // --- Data Management & Cloud Backups ---
         function exportData() {
             if (!isAdmin()) return;
-            const dataStr = JSON.stringify({ members, expenses, categories }, null, 2);
+            const payload = {
+                schema_version: 'corenest-v1',
+                exported_at: new Date().toISOString(),
+                members,
+                expenses,
+                categories
+            };
+            const dataStr = JSON.stringify(payload, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             downloadFile(blob, `corenest_backup_${new Date().toISOString().split('T')[0]}.json`);
         }
 
         function exportCSV() {
-            if (!isAdmin()) return;
+            if (!currentUser) return;
             let csv = "Date,Type,Description,Category,Payer,Amount,RecordedBy\n";
-            const sortedExpenses = [...expenses].sort((a, b) => b.id - a.id);
+            const sortedExpenses = [...expenses].sort((a, b) => (b.id || 0) - (a.id || 0));
             sortedExpenses.forEach(e => {
                 const date = toDateInputValue(e.date) || (e.date ? new Date(e.date).toISOString().split('T')[0] : '');
                 const type = Number(e.amount) < 0 ? "Income" : "Expense";
@@ -3554,6 +3939,160 @@
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             downloadFile(blob, `corenest_transactions_${new Date().toISOString().split('T')[0]}.csv`);
+        }
+
+        async function shareBackupToCloudApp() {
+            if (!currentUser) return;
+            const payload = {
+                schema_version: 'corenest-v1',
+                exported_at: new Date().toISOString(),
+                members,
+                expenses,
+                categories
+            };
+            const filename = `corenest_backup_${new Date().toISOString().split('T')[0]}.json`;
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const file = new File([blob], filename, { type: 'application/json' });
+            try {
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: 'CoreNest Backup',
+                        text: 'Save CoreNest backup to iCloud Drive, Google Drive, or Dropbox',
+                        files: [file]
+                    });
+                    showToast('Shared backup to device cloud menu');
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+            downloadFile(blob, filename);
+            showToast('Downloaded JSON backup (save to iCloud / Drive / Dropbox)');
+        }
+
+        async function loadBackupSettings() {
+            if (!isAdmin()) return;
+            try {
+                const cfg = await apiFetch('/api/backups/settings');
+                const dbxTok = document.getElementById('cloud-dropbox-token');
+                const dbxFld = document.getElementById('cloud-dropbox-folder');
+                const gdTok = document.getElementById('cloud-gdrive-token');
+                const gdFld = document.getElementById('cloud-gdrive-folder');
+                const wdUrl = document.getElementById('cloud-webdav-url');
+                const wdUser = document.getElementById('cloud-webdav-user');
+                const wdPass = document.getElementById('cloud-webdav-pass');
+                const note = document.getElementById('cloud-last-sync-note');
+                if (dbxTok) dbxTok.value = cfg.dropbox_has_token ? '••••••••' : '';
+                if (dbxFld) dbxFld.value = cfg.dropbox_folder || '/CoreNest';
+                if (gdTok) gdTok.value = cfg.gdrive_has_token ? '••••••••' : '';
+                if (gdFld) gdFld.value = cfg.gdrive_folder_id || '';
+                if (wdUrl) wdUrl.value = cfg.webdav_url || '';
+                if (wdUser) wdUser.value = cfg.webdav_username || '';
+                if (wdPass) wdPass.value = cfg.webdav_has_password ? '••••••••' : '';
+                if (note) {
+                    note.textContent = cfg.last_cloud_sync_at
+                        ? `Last cloud push: ${cfg.last_cloud_provider} (${new Date(cfg.last_cloud_sync_at).toLocaleString()})`
+                        : 'No direct cloud push yet.';
+                }
+            } catch {
+                // ignore offline
+            }
+        }
+
+        async function saveCloudSettings() {
+            if (!isAdmin()) return;
+            const dbxTok = document.getElementById('cloud-dropbox-token')?.value || '';
+            const dbxFld = document.getElementById('cloud-dropbox-folder')?.value || '/CoreNest';
+            const gdTok = document.getElementById('cloud-gdrive-token')?.value || '';
+            const gdFld = document.getElementById('cloud-gdrive-folder')?.value || '';
+            const wdUrl = document.getElementById('cloud-webdav-url')?.value || '';
+            const wdUser = document.getElementById('cloud-webdav-user')?.value || '';
+            const wdPass = document.getElementById('cloud-webdav-pass')?.value || '';
+            try {
+                await apiFetch('/api/backups/settings', {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        dropbox_enabled: Boolean(dbxTok.trim()),
+                        dropbox_access_token: dbxTok,
+                        dropbox_folder: dbxFld,
+                        gdrive_enabled: Boolean(gdTok.trim()),
+                        gdrive_access_token: gdTok,
+                        gdrive_folder_id: gdFld,
+                        webdav_enabled: Boolean(wdUrl.trim()),
+                        webdav_url: wdUrl,
+                        webdav_username: wdUser,
+                        webdav_password: wdPass
+                    })
+                });
+                await loadBackupSettings();
+                showToast('Cloud backup settings saved');
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function pushCloudBackup(provider) {
+            if (!isAdmin()) return;
+            try {
+                const res = await apiFetch('/api/backups/cloud/push', {
+                    method: 'POST',
+                    body: JSON.stringify({ provider })
+                });
+                await loadBackupSettings();
+                showToast(res.detail || `Pushed backup to ${provider}`);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function loadServerSnapshots() {
+            if (!isAdmin()) return;
+            const container = document.getElementById('server-snapshots-list');
+            if (!container) return;
+            try {
+                const list = await apiFetch('/api/backups/snapshots');
+                if (!list || list.length === 0) {
+                    container.innerHTML = '<div class="empty-state" style="padding:16px;">No server snapshots created yet.</div>';
+                    return;
+                }
+                container.innerHTML = list.map(s => `
+                    <div class="snapshot-row">
+                        <div>
+                            <strong style="color:var(--text-strong);">${escapeHtml(s.filename)}</strong>
+                            <div class="form-hint" style="margin:0;">${s.expense_count} transactions &middot; ${(s.size_bytes / 1024).toFixed(1)} KB</div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <a class="btn-secondary" style="padding:6px 10px; border-radius:9px; text-decoration:none; font-size:12px;" href="/api/backups/snapshots/${encodeURIComponent(s.filename)}">Download</a>
+                            <button type="button" class="btn-secondary" style="min-height:32px; padding:6px 10px; font-size:12px;" onclick="restoreServerSnapshot('${jsAttr(s.filename)}')">Restore</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch {
+                container.innerHTML = '<div class="form-hint">Snapshots unavailable while offline.</div>';
+            }
+        }
+
+        async function createServerSnapshot() {
+            if (!isAdmin()) return;
+            try {
+                const snap = await apiFetch('/api/backups/snapshots', { method: 'POST' });
+                await loadServerSnapshots();
+                showToast(`Created snapshot ${snap.filename}`);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function restoreServerSnapshot(filename) {
+            if (!isAdmin()) return;
+            if (!confirm(`Restore snapshot "${filename}"? This replaces current household data.`)) return;
+            try {
+                await apiFetch(`/api/backups/snapshots/${encodeURIComponent(filename)}/restore`, { method: 'POST' });
+                await loadAppData();
+                showToast(`Restored ${filename}`);
+            } catch (err) {
+                alert(err.message);
+            }
         }
 
         function downloadFile(blob, filename) {
@@ -3898,7 +4437,10 @@
 
         document.addEventListener('keydown', evt => {
             if (evt.key === 'Escape') {
-                if (passwordModalMode !== null) {
+                const iosOverlay = document.getElementById('ios-install-overlay');
+                if (iosOverlay && iosOverlay.style.display === 'flex') {
+                    closeIosInstallModal();
+                } else if (passwordModalMode !== null) {
                     closePasswordModal();
                 } else if (iconPickerCategory !== null) {
                     closeIconPicker();
@@ -4029,40 +4571,126 @@
 
             // Store the selected transaction date while preserving a stable timestamp.
             const transactionDate = new Date(`${dateStr}T12:00:00`).toISOString();
+            const isOnlineNow = typeof navigator === 'undefined' ? true : navigator.onLine;
 
-            try {
-                if (editingExpenseId !== null) {
-                    const target = expenses.find(e => e.id === editingExpenseId);
-                    if (!target || !canModifyExpense(target)) {
-                        alert('You can only edit transactions that you recorded.');
-                        cancelEditExpense();
+            if (editingExpenseId !== null) {
+                const target = expenses.find(e => e.id === editingExpenseId);
+                if (!target || !canModifyExpense(target)) {
+                    alert('You can only edit transactions that you recorded.');
+                    cancelEditExpense();
+                    return;
+                }
+                const targetId = editingExpenseId;
+                const mutPayload = {
+                    mutation_id: generateClientUuid(),
+                    action: 'update',
+                    expense_id: targetId,
+                    desc,
+                    amount,
+                    payer,
+                    category,
+                    date: transactionDate,
+                    created_at: new Date().toISOString()
+                };
+
+                if (isOnlineNow && serverReachable) {
+                    try {
+                        const updated = await apiFetch(`/api/expenses/${targetId}`, {
+                            method: 'PUT',
+                            body: JSON.stringify({ desc, amount, payer, category, date: transactionDate })
+                        });
+                        const idx = expenses.findIndex(e => e.id === targetId);
+                        if (idx !== -1) expenses[idx] = updated;
+                        cancelEditExpense(false);
+                        await persistOfflineSnapshot();
+                        dateInput.value = '';
+                        amountInput.value = '';
+                        descInput.value = '';
+                        renderAll();
+                        setDefaultTransactionDate();
                         return;
+                    } catch (err) {
+                        if (!isTransportError(err)) {
+                            alert(err.message);
+                            return;
+                        }
+                        serverReachable = false;
                     }
-                    const updated = await apiFetch(`/api/expenses/${editingExpenseId}`, {
-                        method: 'PUT',
-                        body: JSON.stringify({ desc, amount, payer, category, date: transactionDate })
-                    });
-                    const idx = expenses.findIndex(e => e.id === editingExpenseId);
-                    if (idx !== -1) {
-                        expenses[idx] = updated;
-                    }
-                    cancelEditExpense(false);
-                } else {
-                    const created = await apiFetch('/api/expenses', {
-                        method: 'POST',
-                        body: JSON.stringify({ desc, amount, payer, category, date: transactionDate })
-                    });
-                    expenses.push(created);
                 }
 
+                await enqueuePwaMutation(mutPayload);
+                const idx = expenses.findIndex(e => e.id === targetId);
+                if (idx !== -1) {
+                    expenses[idx] = { ...expenses[idx], desc, amount, payer, category, date: transactionDate, _pendingSync: true };
+                }
+                cancelEditExpense(false);
+                await persistOfflineSnapshot();
                 dateInput.value = '';
                 amountInput.value = '';
                 descInput.value = '';
                 renderAll();
+                updateSyncStatusUI();
                 setDefaultTransactionDate();
-            } catch (err) {
-                alert(err.message);
+                showToast('Updated offline — will sync automatically when connected');
+                return;
             }
+
+            const clientExpId = Date.now() * 1000 + Math.floor(Math.random() * 1000);
+            const createMut = {
+                mutation_id: generateClientUuid(),
+                action: 'create',
+                expense_id: clientExpId,
+                desc,
+                amount,
+                payer,
+                category,
+                date: transactionDate,
+                created_at: new Date().toISOString()
+            };
+
+            if (isOnlineNow && serverReachable) {
+                try {
+                    const created = await apiFetch('/api/expenses', {
+                        method: 'POST',
+                        body: JSON.stringify({ id: clientExpId, desc, amount, payer, category, date: transactionDate })
+                    });
+                    expenses.push(created);
+                    await persistOfflineSnapshot();
+                    dateInput.value = '';
+                    amountInput.value = '';
+                    descInput.value = '';
+                    renderAll();
+                    setDefaultTransactionDate();
+                    return;
+                } catch (err) {
+                    if (!isTransportError(err)) {
+                        alert(err.message);
+                        return;
+                    }
+                    serverReachable = false;
+                }
+            }
+
+            await enqueuePwaMutation(createMut);
+            expenses.push({
+                id: clientExpId,
+                desc,
+                amount,
+                payer,
+                category,
+                date: transactionDate,
+                created_by_user_id: currentUser ? currentUser.id : null,
+                created_by_name: currentUser ? currentUser.display_name : null,
+                _pendingSync: true
+            });
+            await persistOfflineSnapshot();
+            dateInput.value = '';
+            amountInput.value = '';
+            descInput.value = '';
+            renderAll();
+            updateSyncStatusUI();
+            setDefaultTransactionDate();
+            showToast('Saved on phone — will sync automatically on Home Wi-Fi');
         }
 
         // Kept as an alias so any external references to the original function name still work.
@@ -4265,15 +4893,54 @@
                 return;
             }
             if (!confirm(`Delete "${exp.desc}"?`)) return;
-            try {
-                await apiFetch(`/api/expenses/${id}`, { method: 'DELETE' });
-                if (editingExpenseId === id) cancelEditExpense();
-                expenses = expenses.filter(e => e.id !== id);
-                renderAll();
-                setDefaultTransactionDate();
-            } catch (err) {
-                alert(err.message);
+            const isOnlineNow = typeof navigator === 'undefined' ? true : navigator.onLine;
+            if (isOnlineNow && serverReachable && !exp._pendingSync) {
+                try {
+                    await apiFetch(`/api/expenses/${id}`, { method: 'DELETE' });
+                    if (editingExpenseId === id) cancelEditExpense();
+                    expenses = expenses.filter(e => e.id !== id);
+                    await persistOfflineSnapshot();
+                    renderAll();
+                    setDefaultTransactionDate();
+                    return;
+                } catch (err) {
+                    if (!isTransportError(err)) {
+                        alert(err.message);
+                        return;
+                    }
+                    serverReachable = false;
+                }
             }
+
+            if (exp._pendingSync) {
+                // Remove unsynced local creation mutation cleanly if deleted before syncing
+                const matching = pwaOutbox.filter(m => m.expense_id === id).map(m => m.mutation_id);
+                if (matching.length > 0) {
+                    await idbDeleteOutbox(matching);
+                    pwaOutbox = await idbGetAllOutbox();
+                } else {
+                    await enqueuePwaMutation({
+                        mutation_id: generateClientUuid(),
+                        action: 'delete',
+                        expense_id: id,
+                        created_at: new Date().toISOString()
+                    });
+                }
+            } else {
+                await enqueuePwaMutation({
+                    mutation_id: generateClientUuid(),
+                    action: 'delete',
+                    expense_id: id,
+                    created_at: new Date().toISOString()
+                });
+            }
+            if (editingExpenseId === id) cancelEditExpense();
+            expenses = expenses.filter(e => e.id !== id);
+            await persistOfflineSnapshot();
+            renderAll();
+            updateSyncStatusUI();
+            setDefaultTransactionDate();
+            showToast('Deletion queued offline — will sync when connected');
         }
 
         // --- Spending Analytics ---
@@ -4641,6 +5308,9 @@
                                     Delete
                                 </button>`
                             : `<span class="readonly-pill" title="Only an admin or the user who recorded this transaction can modify it">Read-only</span>`;
+                        const pendingBadge = e._pendingSync
+                            ? '<span class="pending-sync-badge">Pending sync</span>'
+                            : '';
                         return `
                         <li class="expense-row${editingExpenseId === e.id ? ' is-editing' : ''}" id="expense-row-${e.id}">
                             <div class="expense-main">
@@ -4648,7 +5318,7 @@
                                     <svg viewBox="0 0 24 24" aria-hidden="true">${getCategoryIconSvg(meta.icon)}</svg>
                                 </span>
                                 <div class="expense-copy">
-                                    <small class="expense-date">${formatTransactionDate(e.date)}${recorderNote}</small>
+                                    <small class="expense-date">${formatTransactionDate(e.date)}${recorderNote}${pendingBadge}</small>
                                     <strong class="expense-title ${isIncome ? 'income-text' : ''}">${displayAmount} <span>•</span> ${escapeHtml(e.desc)}</strong>
                                     <small>${escapeHtml(e.payer)} <span>•</span> ${escapeHtml(e.category)}</small>
                                 </div>
@@ -4721,6 +5391,372 @@
             });
             summaryHTML += '</ul>';
             summaryDiv.innerHTML = summaryHTML;
+        }
+
+        // --- Offline-First PWA Engine (IndexedDB + Auto/Home-WiFi Sync + iOS/Android Install) ---
+        const IDB_NAME = 'corenest_offline_db';
+        const IDB_VERSION = 1;
+        const LS_STATE_KEY = 'corenest_offline_state_v1';
+        const LS_OUTBOX_KEY = 'corenest_offline_outbox_v1';
+
+        function generateClientUuid() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            return `cn-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        }
+
+        function isTransportError(err) {
+            if (!err) return false;
+            if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
+            const msg = String(err.message || err).toLowerCase();
+            return err.name === 'TypeError' || err.name === 'AbortError' || msg.includes('failed to fetch') || msg.includes('network') || msg.includes('load failed');
+        }
+
+        function openOfflineDb() {
+            return new Promise((resolve, reject) => {
+                if (typeof window === 'undefined' || !window.indexedDB) {
+                    reject(new Error('IndexedDB unavailable'));
+                    return;
+                }
+                const req = window.indexedDB.open(IDB_NAME, IDB_VERSION);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+                    if (!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox', { keyPath: 'mutation_id' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function idbSaveState(snapshot) {
+            try {
+                const db = await openOfflineDb();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('state', 'readwrite');
+                    tx.objectStore('state').put(snapshot, 'latest');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch {
+                try { localStorage.setItem(LS_STATE_KEY, JSON.stringify(snapshot)); } catch {}
+            }
+        }
+
+        async function idbLoadState() {
+            try {
+                const db = await openOfflineDb();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction('state', 'readonly');
+                    const req = tx.objectStore('state').get('latest');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch {
+                try {
+                    const raw = localStorage.getItem(LS_STATE_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch {
+                    return null;
+                }
+            }
+        }
+
+        async function idbGetAllOutbox() {
+            try {
+                const db = await openOfflineDb();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction('outbox', 'readonly');
+                    const req = tx.objectStore('outbox').getAll();
+                    req.onsuccess = () => {
+                        const list = Array.isArray(req.result) ? req.result : [];
+                        resolve(list.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))));
+                    };
+                    req.onerror = () => reject(req.error);
+                });
+            } catch {
+                try {
+                    const raw = localStorage.getItem(LS_OUTBOX_KEY);
+                    return raw ? JSON.parse(raw) : [];
+                } catch {
+                    return [];
+                }
+            }
+        }
+
+        async function idbPutOutbox(mutation) {
+            try {
+                const db = await openOfflineDb();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('outbox', 'readwrite');
+                    tx.objectStore('outbox').put(mutation);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch {
+                const cur = await idbGetAllOutbox();
+                cur.push(mutation);
+                try { localStorage.setItem(LS_OUTBOX_KEY, JSON.stringify(cur)); } catch {}
+            }
+        }
+
+        async function idbDeleteOutbox(mutationIds) {
+            if (!mutationIds || mutationIds.length === 0) return;
+            try {
+                const db = await openOfflineDb();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('outbox', 'readwrite');
+                    const store = tx.objectStore('outbox');
+                    mutationIds.forEach(id => store.delete(id));
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch {
+                const set = new Set(mutationIds);
+                const cur = (await idbGetAllOutbox()).filter(m => !set.has(m.mutation_id));
+                try { localStorage.setItem(LS_OUTBOX_KEY, JSON.stringify(cur)); } catch {}
+            }
+        }
+
+        async function idbClearAll() {
+            try {
+                const db = await openOfflineDb();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(['state', 'outbox'], 'readwrite');
+                    tx.objectStore('state').clear();
+                    tx.objectStore('outbox').clear();
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch {}
+            try {
+                localStorage.removeItem(LS_STATE_KEY);
+                localStorage.removeItem(LS_OUTBOX_KEY);
+            } catch {}
+        }
+
+        async function persistOfflineSnapshot() {
+            if (!currentUser) return;
+            await idbSaveState({
+                user: currentUser,
+                members,
+                categories,
+                expenses,
+                syncedAt: pwaLastSyncedAt || new Date().toISOString()
+            });
+        }
+
+        async function enqueuePwaMutation(mutation) {
+            await idbPutOutbox(mutation);
+            pwaOutbox = await idbGetAllOutbox();
+            updateSyncStatusUI();
+        }
+
+        function showToast(message) {
+            const el = document.getElementById('pwa-toast');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.add('visible');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('visible'), 3600);
+        }
+
+        function updateSyncStatusUI() {
+            const online = typeof navigator === 'undefined' ? true : navigator.onLine && serverReachable;
+            const queued = pwaOutbox.length;
+
+            const sDot = document.getElementById('sidebar-sync-dot');
+            const sText = document.getElementById('sidebar-sync-text');
+            const sSub = document.getElementById('sidebar-sync-sub');
+            const mPill = document.getElementById('mobile-sync-pill');
+            const mDot = document.getElementById('mobile-sync-dot');
+            const mText = document.getElementById('mobile-sync-text');
+            const manualBtn = document.getElementById('manual-sync-btn');
+
+            let label = 'Synced';
+            let dotClass = '';
+            if (pwaSyncInFlight) {
+                label = 'Syncing…';
+                dotClass = 'syncing';
+            } else if (!online) {
+                label = queued > 0 ? `Offline · ${queued} queued` : 'Offline';
+                dotClass = 'offline';
+            } else if (queued > 0) {
+                label = `${queued} queued`;
+                dotClass = 'offline';
+            }
+
+            if (sDot) sDot.className = `sync-status-dot ${dotClass}`.trim();
+            if (mDot) mDot.className = `sync-status-dot ${dotClass}`.trim();
+            if (sText) sText.textContent = label;
+            if (mText) mText.textContent = label;
+            if (mPill) mPill.classList.toggle('offline', !online || queued > 0);
+            if (manualBtn) manualBtn.disabled = pwaSyncInFlight;
+            if (sSub) {
+                sSub.textContent = pwaLastSyncedAt
+                    ? `Last sync ${new Date(pwaLastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                    : 'Auto-syncs on Home Wi-Fi';
+            }
+        }
+
+        async function checkServerReachability() {
+            if (typeof navigator !== 'undefined' && !navigator.onLine) {
+                serverReachable = false;
+                return false;
+            }
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 3500);
+            try {
+                const res = await fetch('/api/health', { cache: 'no-store', signal: ctrl.signal });
+                serverReachable = res.ok;
+                return res.ok;
+            } catch {
+                serverReachable = false;
+                return false;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function syncOfflineOutbox(manual = false) {
+            if (!currentUser || pwaSyncInFlight) return;
+            pwaSyncInFlight = true;
+            updateSyncStatusUI();
+
+            try {
+                const reachable = await checkServerReachability();
+                if (!reachable) {
+                    updateSyncStatusUI();
+                    if (manual) showToast('Server unreachable — changes stay safely queued on this device');
+                    return;
+                }
+
+                pwaOutbox = await idbGetAllOutbox();
+                if (pwaOutbox.length > 0) {
+                    const countToSync = pwaOutbox.length;
+                    const res = await apiFetch('/api/pwa/sync', {
+                        method: 'POST',
+                        body: JSON.stringify({ mutations: pwaOutbox })
+                    });
+                    await idbDeleteOutbox(res.synced_mutation_ids || []);
+                    pwaOutbox = await idbGetAllOutbox();
+                    if (res.data) {
+                        members = res.data.members || [];
+                        expenses = res.data.expenses || [];
+                        categories = normalizeCategories(res.data.categories || []);
+                    }
+                    pwaLastSyncedAt = res.synced_at || new Date().toISOString();
+                    await persistOfflineSnapshot();
+                    renderAll();
+                    showToast(`Synced ${countToSync} offline transaction${countToSync === 1 ? '' : 's'}`);
+                } else if (manual) {
+                    await loadAppData();
+                    showToast('Synced with CoreNest server');
+                }
+            } catch (err) {
+                if (isTransportError(err)) {
+                    serverReachable = false;
+                    if (manual) showToast('Server unreachable right now');
+                } else if (manual) {
+                    showToast(err.message || 'Sync error');
+                }
+            } finally {
+                pwaSyncInFlight = false;
+                updateSyncStatusUI();
+            }
+        }
+
+        function registerServiceWorker() {
+            if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.isSecureContext) {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            }
+        }
+
+        function isIosDevice() {
+            if (typeof navigator === 'undefined') return false;
+            return /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+        }
+
+        function isStandaloneMode() {
+            if (typeof window === 'undefined') return false;
+            return Boolean(window.navigator.standalone) || window.matchMedia('(display-mode: standalone)').matches;
+        }
+
+        function updateInstallButtonUI() {
+            const btn = document.getElementById('install-pwa-btn');
+            if (!btn) return;
+            if (isStandaloneMode()) {
+                btn.style.display = 'none';
+                return;
+            }
+            if (deferredInstallPrompt || isIosDevice()) {
+                btn.style.display = 'inline-flex';
+            }
+        }
+
+        async function handleInstallPwaClick() {
+            if (deferredInstallPrompt) {
+                await deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                updateInstallButtonUI();
+                return;
+            }
+            if (isIosDevice()) {
+                const overlay = document.getElementById('ios-install-overlay');
+                if (overlay) overlay.style.display = 'flex';
+            }
+        }
+
+        function closeIosInstallModal() {
+            const overlay = document.getElementById('ios-install-overlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        function setupOfflineSyncListeners() {
+            if (syncListenersBound || typeof window === 'undefined') return;
+            syncListenersBound = true;
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                updateInstallButtonUI();
+            });
+
+            window.addEventListener('online', () => {
+                serverReachable = true;
+                syncOfflineOutbox(false);
+            });
+
+            window.addEventListener('offline', () => {
+                serverReachable = false;
+                updateSyncStatusUI();
+            });
+
+            if (navigator.connection && typeof navigator.connection.addEventListener === 'function') {
+                navigator.connection.addEventListener('change', () => {
+                    syncOfflineOutbox(false);
+                });
+            }
+
+            window.addEventListener('focus', () => {
+                if (currentUser && (pwaOutbox.length > 0 || !serverReachable)) {
+                    syncOfflineOutbox(false);
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && currentUser) {
+                    syncOfflineOutbox(false);
+                }
+            });
+
+            syncPollTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && currentUser && (pwaOutbox.length > 0 || !serverReachable)) {
+                    syncOfflineOutbox(false);
+                }
+            }, 20000);
         }
 
         initTheme();

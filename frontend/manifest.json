@@ -1,0 +1,47 @@
+{
+  "name": "CoreNest — Household Finance",
+  "short_name": "CoreNest",
+  "description": "Shared household spending, settlement balances, analytics, and offline-first expense tracking.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c1020",
+  "theme_color": "#6d5dfc",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Summary & Balances",
+      "short_name": "Summary",
+      "description": "View household settlement overview & charts",
+      "url": "/#summary",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Add Transaction",
+      "short_name": "Add Expense",
+      "description": "Record a shared expense or income",
+      "url": "/#transactions",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

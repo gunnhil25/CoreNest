@@ -12,6 +12,7 @@ try:
         DEBUG: bool = False
         SESSION_TTL_DAYS: int = 30
         COOKIE_SECURE: bool = False
+        BACKUP_DIR: str = "/app/data/backups"
 
         class Config:
             env_file = ".env"
@@ -29,5 +30,6 @@ except ImportError:
         DEBUG: bool = os.environ.get("DEBUG", "false").lower() == "true"
         SESSION_TTL_DAYS: int = int(os.environ.get("SESSION_TTL_DAYS", "30"))
         COOKIE_SECURE: bool = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
+        BACKUP_DIR: str = os.environ.get("BACKUP_DIR", "/app/data/backups")
 
     settings = SettingsFallback()

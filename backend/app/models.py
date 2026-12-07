@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, BigInteger, String, Float, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, BigInteger, Boolean, String, Float, DateTime, ForeignKey
 from backend.app.database import Base
 
 
@@ -60,4 +60,24 @@ class ExpenseModel(Base):
     date = Column(String(64), nullable=False, index=True)  # ISO string or date
     created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     created_by_name = Column(String(100), nullable=True)
+    client_mutation_id = Column(String(64), unique=True, nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class BackupSettingsModel(Base):
+    __tablename__ = "backup_settings"
+
+    id = Column(Integer, primary_key=True, default=1)
+    dropbox_enabled = Column(Boolean, default=False, nullable=False)
+    dropbox_access_token = Column(String(512), default="", nullable=False)
+    dropbox_folder = Column(String(255), default="/CoreNest", nullable=False)
+    gdrive_enabled = Column(Boolean, default=False, nullable=False)
+    gdrive_access_token = Column(String(512), default="", nullable=False)
+    gdrive_folder_id = Column(String(255), default="", nullable=False)
+    webdav_enabled = Column(Boolean, default=False, nullable=False)
+    webdav_url = Column(String(512), default="", nullable=False)
+    webdav_username = Column(String(255), default="", nullable=False)
+    webdav_password = Column(String(255), default="", nullable=False)
+    last_cloud_sync_at = Column(String(64), nullable=True)
+    last_cloud_provider = Column(String(255), nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)

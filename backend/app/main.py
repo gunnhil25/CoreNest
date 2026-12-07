@@ -10,10 +10,12 @@ from sqlalchemy import inspect, select, text
 
 from backend.app.config import settings
 from backend.app.database import engine, Base, AsyncSessionLocal
-from backend.app.models import CategoryModel, SessionModel, UserModel  # noqa: F401
+from backend.app.models import BackupSettingsModel, CategoryModel, SessionModel, UserModel  # noqa: F401
 from backend.app.api.auth import router as auth_router
 from backend.app.api.users import router as users_router
 from backend.app.api.sync import router as sync_router
+from backend.app.api.pwa_sync import router as pwa_sync_router
+from backend.app.api.backups import router as backups_router
 from backend.app.api.members import router as members_router
 from backend.app.api.categories import router as categories_router
 from backend.app.api.expenses import router as expenses_router
@@ -55,6 +57,17 @@ def ensure_schema_migrations(sync_conn) -> None:
     if "created_by_name" not in existing_cols:
         sync_conn.execute(
             text("ALTER TABLE expenses ADD COLUMN created_by_name VARCHAR(100)")
+        )
+
+    if "client_mutation_id" not in existing_cols:
+        sync_conn.execute(
+            text("ALTER TABLE expenses ADD COLUMN client_mutation_id VARCHAR(64)")
+        )
+        sync_conn.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS ix_expenses_client_mutation_id "
+                "ON expenses (client_mutation_id)"
+            )
         )
 
 
@@ -99,6 +112,8 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(sync_router)
+app.include_router(pwa_sync_router)
+app.include_router(backups_router)
 app.include_router(members_router)
 app.include_router(categories_router)
 app.include_router(expenses_router)
@@ -132,6 +147,46 @@ async def serve_index():
     if index_file.exists():
         return FileResponse(index_file)
     return {"message": "Frontend index.html not found"}
+
+
+@app.get("/manifest.json", include_in_schema=False)
+async def serve_manifest():
+    return FileResponse(
+        FRONTEND_DIR / "manifest.json",
+        media_type="application/manifest+json",
+    )
+
+
+@app.get("/sw.js", include_in_schema=False)
+async def serve_sw():
+    return FileResponse(
+        FRONTEND_DIR / "sw.js",
+        media_type="application/javascript",
+        headers={
+            "Cache-Control": "no-cache",
+            "Service-Worker-Allowed": "/",
+        },
+    )
+
+
+@app.get("/icon.svg", include_in_schema=False)
+async def serve_icon_svg():
+    return FileResponse(FRONTEND_DIR / "icon.svg", media_type="image/svg+xml")
+
+
+@app.get("/icon-192.png", include_in_schema=False)
+async def serve_icon_192():
+    return FileResponse(FRONTEND_DIR / "icon-192.png", media_type="image/png")
+
+
+@app.get("/icon-512.png", include_in_schema=False)
+async def serve_icon_512():
+    return FileResponse(FRONTEND_DIR / "icon-512.png", media_type="image/png")
+
+
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+async def serve_apple_touch_icon():
+    return FileResponse(FRONTEND_DIR / "apple-touch-icon.png", media_type="image/png")
 
 
 # Mount static assets if any exist

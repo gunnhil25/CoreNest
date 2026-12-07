@@ -3,7 +3,8 @@ FROM python:3.12-slim
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/app
+    PYTHONPATH=/app \
+    BACKUP_DIR=/app/data/backups
 
 WORKDIR /app
 
@@ -12,7 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     libpq-dev \
     curl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /app/data/backups
 
 # Install python dependencies
 COPY backend/requirements.txt /app/backend/requirements.txt

@@ -147,10 +147,21 @@ On a fresh deployment (0 users in the database), CoreNest opens directly to the 
 ```
 
 * **Backend:** FastAPI with `asyncpg`, SQLAlchemy 2.0, `scrypt` password hashing, and server-side `HttpOnly` cookie sessions.
-* **Database:** PostgreSQL 16 Alpine with persistent volume `rent_app_postgres_data`.
-* **Frontend:** Left-hand sidebar console with mobile slide-over drawer, Dark/Light theme, monthly spending trends, category donuts, settlement balance calculation, category filtering & sorting, and role-aware UI.
-* **Full Persistence:** All users, sessions, members, categories, and transactions are stored in PostgreSQL.
+* **Database:** PostgreSQL 16 Alpine with persistent volume `rent_app_postgres_data` and snapshot volume `rent_app_backups` (`/app/data/backups`).
+* **Offline-First PWA (Android & iPhone 14):** Service Worker (`/sw.js`), Web App Manifest (`/manifest.json`), native PNG icons (`/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`), IndexedDB offline cache & outbox, idempotent `POST /api/pwa/sync`, automatic Home-WiFi / reconnect sync, and 1-tap manual **Sync** button.
+* **Frontend:** Left-hand sidebar console with mobile slide-over drawer, iOS/Android safe-area support, Dark/Light theme, monthly spending trends, category donuts, settlement balance calculation, category filtering & sorting, and role-aware UI.
+* **Full Persistence:** All users, sessions, members, categories, backup connectors, and transactions are stored in PostgreSQL.
 * **Zero-Setup Seeding:** Automatically seeds default household categories (Rent, Groceries, Utilities, etc.) if the database is fresh.
+
+---
+
+## 📱 Installing CoreNest as a PWA (Android & iPhone 14)
+
+> **Important (HTTPS Requirement):** Both Android Chrome and iOS Safari require **HTTPS** (such as Tailscale Serve `tailscale serve --bg 8000` or Cloudflare Tunnel `cloudflared`) to enable Service Worker offline caching and home-screen installation. Set `COOKIE_SECURE=true` in `.env` when serving behind HTTPS.
+
+* **Android (Pixel / Chrome):** Open your CoreNest HTTPS URL in Chrome and tap **Install App** in the sidebar (or Chrome's **⋮ → Install app**).
+* **iPhone 14 (iOS Safari):** Open your CoreNest HTTPS URL in **Safari**, tap the **Share** icon (`↑`), and select **Add to Home Screen**.
+* **Auto-Sync & Manual Sync:** Transactions recorded while away from Home Wi-Fi or offline are saved locally in IndexedDB with a **Pending sync** badge and sync automatically when your phone reconnects (or anytime via the **Sync** button).
 
 ---
 
@@ -166,8 +177,13 @@ docker exec -t rent_app_db pg_dump -U rentapp household_tracker > backup_$(date 
 cat backup_2026-10-22.sql | docker exec -i rent_app_db psql -U rentapp household_tracker
 ```
 
-### In-App Data Export/Import
-Admins can also back up or transfer household data at any time through the web UI under **Settings → Data Management** (Export JSON / Export CSV / Import JSON).
+### In-App Data Export, Cloud Backups & Snapshots
+* **Any Signed-In User:** Export transactions to **CSV** directly from the **Transactions** tab header (`Export CSV`).
+* **Admins (`Settings → Data Management & Cloud Backups`):**
+  * **Save to iCloud / Drive / Dropbox:** Uses the mobile Share sheet on iPhone 14 (iCloud Drive, Files, Dropbox, Google Drive) and Pixel Chrome, falling back to direct file download on desktop.
+  * **Export JSON / Export CSV / Import JSON:** Full `corenest-v1` JSON backup and restore.
+  * **Direct Cloud Connectors:** Configure optional **Dropbox**, **Google Drive**, or **WebDAV / Nextcloud** tokens to push backups straight from the Proxmox container.
+  * **Server Snapshots:** Create, download, and restore timestamped JSON snapshots stored on the `rent_app_backups` Docker volume (`/app/data/backups`).
 
 ---
 
@@ -202,3 +218,11 @@ Admins can also back up or transfer household data at any time through the web U
 | `POST` | `/api/expenses` | Authenticated | Record a new expense or income |
 | `PUT` | `/api/expenses/{id}` | Admin or Owner | Edit a transaction |
 | `DELETE` | `/api/expenses/{id}` | Admin or Owner | Delete a transaction |
+| `POST` | `/api/pwa/sync` | Authenticated | Idempotently sync queued offline PWA mutations |
+| `GET` | `/api/backups/export/json` | Authenticated | Download full `corenest-v1` JSON backup |
+| `GET` | `/api/backups/export/csv` | Authenticated | Download transactions CSV |
+| `POST` | `/api/backups/import/json` | Admin | Restore JSON backup atomically |
+| `GET` / `PUT` | `/api/backups/settings` | Admin | Read/update Dropbox, Google Drive & WebDAV settings |
+| `POST` | `/api/backups/cloud/push` | Admin | Push JSON backup directly to Dropbox, Google Drive, or WebDAV |
+| `GET` / `POST` | `/api/backups/snapshots` | Admin | List or create server snapshots in `/app/data/backups` |
+| `POST` | `/api/backups/snapshots/{filename}/restore` | Admin | Restore a saved server snapshot |

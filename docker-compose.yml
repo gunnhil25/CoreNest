@@ -9,8 +9,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-household_tracker}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rentapp} -d ${POSTGRES_DB:-household_tracker}"]
       interval: 5s
@@ -28,8 +26,11 @@ services:
     restart: unless-stopped
     ports:
       - "${PORT:-8000}:8000"
+    volumes:
+      - corenest_backups:/app/data/backups
     environment:
       - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-rentapp}:${POSTGRES_PASSWORD:-rentapp_secure_password}@db:5432/${POSTGRES_DB:-household_tracker}
+      - BACKUP_DIR=/app/data/backups
       - DEBUG=${DEBUG:-false}
       - COOKIE_SECURE=${COOKIE_SECURE:-false}
       - SESSION_TTL_DAYS=${SESSION_TTL_DAYS:-30}
@@ -42,6 +43,8 @@ services:
 volumes:
   postgres_data:
     name: rent_app_postgres_data
+  corenest_backups:
+    name: rent_app_backups
 
 networks:
   rentapp_net:

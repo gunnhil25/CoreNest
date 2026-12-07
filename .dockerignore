@@ -15,3 +15,6 @@ venv/
 .pytest_cache
 scratch/
 temp_script.js
+data/
+playwright-report/
+test-results/

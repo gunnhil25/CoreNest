@@ -125,3 +125,75 @@ class HealthResponse(BaseModel):
     status: str
     database: str
     timestamp: str
+
+
+# Offline PWA Sync Schemas
+class PwaMutationItem(BaseModel):
+    mutation_id: str
+    action: Literal["create", "update", "delete"]
+    expense_id: Optional[int] = None
+    desc: Optional[str] = ""
+    amount: Optional[float] = None
+    payer: Optional[str] = None
+    category: Optional[str] = None
+    date: Optional[str] = None
+
+
+class PwaSyncRequest(BaseModel):
+    mutations: List[PwaMutationItem] = Field(default_factory=list)
+
+
+class PwaSyncResponse(BaseModel):
+    status: str
+    synced_mutation_ids: List[str] = Field(default_factory=list)
+    skipped_reasons: List[str] = Field(default_factory=list)
+    synced_at: str
+    data: AppDataSync
+
+
+# Backup & Cloud Connector Schemas
+class CloudBackupSettingsPayload(BaseModel):
+    dropbox_enabled: bool = False
+    dropbox_access_token: Optional[str] = None
+    dropbox_folder: str = "/CoreNest"
+    gdrive_enabled: bool = False
+    gdrive_access_token: Optional[str] = None
+    gdrive_folder_id: str = ""
+    webdav_enabled: bool = False
+    webdav_url: str = ""
+    webdav_username: str = ""
+    webdav_password: Optional[str] = None
+
+
+class CloudBackupSettingsResponse(BaseModel):
+    dropbox_enabled: bool
+    dropbox_has_token: bool
+    dropbox_folder: str
+    gdrive_enabled: bool
+    gdrive_has_token: bool
+    gdrive_folder_id: str
+    webdav_enabled: bool
+    webdav_url: str
+    webdav_username: str
+    webdav_has_password: bool
+    last_cloud_sync_at: Optional[str] = None
+    last_cloud_provider: Optional[str] = None
+
+
+class CloudPushRequest(BaseModel):
+    provider: Literal["dropbox", "gdrive", "webdav"]
+
+
+class BackupJsonPayload(BaseModel):
+    schema_version: Optional[str] = None
+    exported_at: Optional[str] = None
+    members: List[str] = Field(default_factory=list)
+    categories: List[CategoryBase] = Field(default_factory=list)
+    expenses: List[ExpenseBase] = Field(default_factory=list)
+
+
+class SnapshotMeta(BaseModel):
+    filename: str
+    created_at: str
+    size_bytes: int
+    expense_count: int

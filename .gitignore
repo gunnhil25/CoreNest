@@ -29,3 +29,6 @@ ENV/
 htmlcov/
 scratch/
 temp_script.js
+data/
+playwright-report/
+test-results/
