@@ -183,7 +183,7 @@ cat backup_2026-10-22.sql | docker exec -i rent_app_db psql -U rentapp household
   * **Save to iCloud / Drive / Dropbox:** Uses the mobile Share sheet on iPhone 14 (iCloud Drive, Files, Dropbox, Google Drive) and Pixel Chrome, falling back to direct file download on desktop.
   * **Export JSON / Export CSV / Import JSON:** Full `corenest-v1` JSON backup and restore.
   * **Direct Cloud Connectors:** Configure optional **Dropbox**, **Google Drive**, or **WebDAV / Nextcloud** tokens to push backups straight from the Proxmox container.
-  * **Server Snapshots:** Create, download, and restore timestamped JSON snapshots stored on the `rent_app_backups` Docker volume (`/app/data/backups`).
+  * **Server Snapshots:** Create, download, restore, and delete timestamped JSON snapshots stored on the `rent_app_backups` Docker volume (`/app/data/backups`).
 
 ---
 
@@ -226,3 +226,4 @@ cat backup_2026-10-22.sql | docker exec -i rent_app_db psql -U rentapp household
 | `POST` | `/api/backups/cloud/push` | Admin | Push JSON backup directly to Dropbox, Google Drive, or WebDAV |
 | `GET` / `POST` | `/api/backups/snapshots` | Admin | List or create server snapshots in `/app/data/backups` |
 | `POST` | `/api/backups/snapshots/{filename}/restore` | Admin | Restore a saved server snapshot |
+| `DELETE` | `/api/backups/snapshots/{filename}` | Admin | Delete a saved server snapshot |

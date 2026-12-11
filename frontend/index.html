@@ -4061,9 +4061,10 @@
                             <strong style="color:var(--text-strong);">${escapeHtml(s.filename)}</strong>
                             <div class="form-hint" style="margin:0;">${s.expense_count} transactions &middot; ${(s.size_bytes / 1024).toFixed(1)} KB</div>
                         </div>
-                        <div style="display:flex; gap:6px;">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <a class="btn-secondary" style="padding:6px 10px; border-radius:9px; text-decoration:none; font-size:12px;" href="/api/backups/snapshots/${encodeURIComponent(s.filename)}">Download</a>
                             <button type="button" class="btn-secondary" style="min-height:32px; padding:6px 10px; font-size:12px;" onclick="restoreServerSnapshot('${jsAttr(s.filename)}')">Restore</button>
+                            <button type="button" class="btn-danger" style="min-height:32px; padding:6px 10px; border-radius:9px; font-size:12px;" onclick="deleteServerSnapshot('${jsAttr(s.filename)}')" aria-label="Delete snapshot ${escapeHtml(s.filename)}">Delete</button>
                         </div>
                     </div>
                 `).join('');
@@ -4090,6 +4091,18 @@
                 await apiFetch(`/api/backups/snapshots/${encodeURIComponent(filename)}/restore`, { method: 'POST' });
                 await loadAppData();
                 showToast(`Restored ${filename}`);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function deleteServerSnapshot(filename) {
+            if (!isAdmin()) return;
+            if (!confirm(`Delete snapshot "${filename}"? This cannot be undone.`)) return;
+            try {
+                await apiFetch(`/api/backups/snapshots/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+                await loadServerSnapshots();
+                showToast(`Deleted ${filename}`);
             } catch (err) {
                 alert(err.message);
             }

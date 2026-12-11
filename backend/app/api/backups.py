@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -449,3 +449,15 @@ async def restore_server_snapshot(
         expenses=parsed.expenses,
     )
     return await sync_all_data(sync_payload, current_user=current_user, db=db)
+
+
+@router.delete("/snapshots/{filename}", status_code=status.HTTP_200_OK)
+async def delete_server_snapshot(
+    filename: str,
+    current_user: UserModel = Depends(require_admin),
+):
+    target = _safe_snapshot_path(filename)
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="Snapshot not found")
+    target.unlink()
+    return {"status": "deleted", "filename": target.name}
